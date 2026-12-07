@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  settingsJson String    @default("{}")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  sessions     Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Conversation {
+  id            String    @id @default(cuid())
+  userId        String?
+  title         String    @default("گفتگوی جدید")
+  personality   String    @default("gorba")
+  languageStyle String    @default("casual")
+  archived      Boolean   @default(false)
+  projectId     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  messages      Message[]
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String
+  content        String
+  personality    String?
+  model          String?
+  rating         Int?
+  attachments    String?
+  createdAt      DateTime     @default(now())
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  userId      String?
+  name        String
+  description String?
+  color       String   @default("violet")
+  settings    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model MemoryItem {
+  id        String   @id @default(cuid())
+  userId    String?
+  content   String
+  source    String   @default("manual")
+  createdAt DateTime @default(now())
+}
+
+model GeneratedAsset {
+  id        String   @id @default(cuid())
+  userId    String?
+  kind      String
+  prompt    String
+  config    String?
+  status    String   @default("done")
+  data      String?
+  url       String?
+  createdAt DateTime @default(now())
+}
+
+model VideoJob {
+  id         String   @id @default(cuid())
+  userId     String?
+  taskId     String?
+  prompt     String
+  config     String?
+  status     String   @default("pending")
+  progress   String?
+  resultUrl  String?
+  error      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model ImageJob {
+  id        String   @id @default(cuid())
+  userId    String?
+  prompt    String
+  config    String?
+  status    String   @default("pending")
+  progress  String?
+  assetIds  String?
+  error     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
